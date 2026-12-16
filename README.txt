@@ -12,3 +12,4 @@ Obsah zůstává beze změny. Moduly/swi/data.js obsahuje otázky, texty a relat
 Novinky: průvodce, klávesové zkratky, přejmenování a samostatný export vlastních předmětů.
 
 IPHONE: po instalaci otevři ikonu StudyLab, ulož knihovnu a importuj zálohu až v ní. Ověř v režimu letadlo, že fungují otázky i obrázky; po opětovném spuštění zkontroluj pokrok. Skutečný WebKit nebylo možné v testovacím prostředí spustit.
+StudyLab 1.0.1 – iPhone Edition.
