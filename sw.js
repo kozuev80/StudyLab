@@ -1,5 +1,47 @@
-const CORE='studylab-101-core:'+self.registration.scope, IMAGES='studylab-018-images';
-const shell=['./','./index.html','./app.js','./pwa.js','./modules/swi/data.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CORE).then(c=>c.addAll(shell)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('studylab-')&&k.endsWith('-core:'+self.registration.scope)&&k!==CORE)await caches.delete(k);await self.clients.claim()})()));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||!u.href.startsWith(self.registration.scope))return;const image=u.pathname.includes('/modules/swi/images/');if(!image&&!shell.some(p=>new URL(p,self.registration.scope).href===u.href)&&e.request.mode!=='navigate')return;e.respondWith((async()=>{const c=await caches.open(image?IMAGES:CORE);const hit=await c.match(e.request);if(hit)return hit;try{const r=await fetch(e.request);if(r.ok)try{await c.put(e.request,r.clone())}catch{}return r}catch(err){if(e.request.mode==='navigate'){const fallback=await c.match('./index.html');if(fallback)return fallback}return new Response('Zdroj není dostupný offline',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}})())});
+const scope = self.registration.scope;
+const core = "studylab-110-core:" + scope;
+const assets = [
+  "./",
+  "./index.html",
+  "./app.js",
+  "./pwa.js",
+  "./format.js",
+  "./manifest.webmanifest",
+  "./icon-192.png",
+  "./icon-512.png",
+].map((p) => new URL(p, scope).href);
+self.addEventListener("install", (event) =>
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(core);
+      await cache.addAll(
+        assets.map((url) => new Request(url, { cache: "reload" })),
+      );
+      await self.skipWaiting();
+    })(),
+  ),
+);
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    (async () => {
+      for (const name of await caches.keys()) {
+        if (
+          name.startsWith("studylab-") &&
+          name.endsWith("-core:" + scope) &&
+          name !== core
+        )
+          await caches.delete(name);
+      }
+      await self.clients.claim();
+    })(),
+  ),
+);
+self.addEventListener("fetch", (event) => {
+  const r = event.request;
+  if (r.method !== "GET" || !r.url.startsWith(scope)) return;
+  const url = r.mode === "navigate" ? scope + "index.html" : r.url;
+  if (assets.includes(url))
+    event.respondWith(
+      caches.open(core).then(async (c) => (await c.match(url)) || fetch(r)),
+    );
+});
